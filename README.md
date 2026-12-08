@@ -24,7 +24,7 @@ Se a execução falhar com "O arquivo baixado não é uma planilha do Excel", o 
 
 | Caminho | O que é |
 |---|---|
-| `site/` | A página: `index.html`, estilos, `calc.js` (cálculos), `draw.js` e `mes.js` (gráficos e tabelas), `dash.js` (carrega os dados e redesenha a tela) |
+| `site/` | A página (também instalável como app no celular: `manifest.webmanifest`, `sw.js`, ícones; `og.jpg` é o cartão do WhatsApp): `index.html`, estilos, `calc.js` (cálculos), `draw.js` e `mes.js` (gráficos e tabelas), `dash.js` (carrega os dados e redesenha a tela) |
 | `scripts/gerar_dados.py` | Lê a aba **Base Lançamentos** e gera `data/lancamentos.json` |
 | `.github/workflows/atualizar-painel.yml` | Automação: baixar, gerar, publicar |
 

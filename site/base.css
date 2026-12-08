@@ -29,3 +29,6 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .nx-upd.erro{color:#FFB4C2}
 .nx-upd-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
 .nx-upd-row .nx-upd{margin:0}
+/* App no celular: respeitar o entalhe/área da câmera */
+#dash-root{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+@media (max-width:520px){#dash-root{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}}
