@@ -38,12 +38,31 @@ jobs:
             echo "::error::Falta o segredo PLANILHA_URL (link de leitura da planilha no OneDrive)."
             exit 1
           fi
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+          base="${PLANILHA_URL%%\?*}"
           case "$PLANILHA_URL" in
-            *download=1*) url="$PLANILHA_URL" ;;
-            *\?*) url="$PLANILHA_URL&download=1" ;;
-            *) url="$PLANILHA_URL?download=1" ;;
+            *download=1*) url1="$PLANILHA_URL" ;;
+            *\?*) url1="$PLANILHA_URL&download=1" ;;
+            *) url1="$PLANILHA_URL?download=1" ;;
           esac
-          curl -fsSL --retry 3 -o planilha.xlsx "$url"
+          # O link "qualquer pessoa" do OneDrive passa por um redirecionamento que grava um cookie
+          # antes de liberar o arquivo: por isso o curl guarda e reenvia os cookies (-c / -b).
+          baixa() { rm -f planilha.xlsx cookies.txt; curl -fsSL --retry 2 -A "$UA" -c cookies.txt -b cookies.txt -o planilha.xlsx "$1"; }
+          ok=0
+          if baixa "$url1" && python -c "import zipfile,sys; sys.exit(0 if zipfile.is_zipfile('planilha.xlsx') else 1)"; then ok=1; fi
+          if [ "$ok" = 0 ]; then
+            echo "Primeira forma de download falhou; tentando pelo endereço de download do SharePoint."
+            host=$(echo "$base" | sed -E 's#^(https://[^/]+)/.*#\1#')
+            dono=$(echo "$base" | sed -E 's#.*/(personal/[^/]+)/.*#\1#')
+            token=$(echo "$base" | sed -E 's#.*/##')
+            if baixa "$host/$dono/_layouts/15/download.aspx?share=$token" && python -c "import zipfile,sys; sys.exit(0 if zipfile.is_zipfile('planilha.xlsx') else 1)"; then ok=1; fi
+          fi
+          rm -f cookies.txt
+          if [ "$ok" = 0 ]; then
+            echo "::error::O OneDrive não liberou o download. Confira se o link é 'Qualquer pessoa com o link · Pode exibir', sem senha e sem 'Bloquear download'."
+            exit 1
+          fi
+          echo "Planilha baixada: $(stat -c %s planilha.xlsx) bytes"
 
       - name: Montar o site
         run: |
