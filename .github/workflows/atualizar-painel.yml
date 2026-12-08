@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
 
       - name: Instalar leitor de Excel
-        run: pip install openpyxl==3.1.5
+        run: pip install python-calamine==0.8.2
 
       - name: Baixar a planilha (só leitura)
         env:

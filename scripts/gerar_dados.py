@@ -3,7 +3,8 @@
 Uso: python scripts/gerar_dados.py planilha.xlsx _site/data/lancamentos.json
 
 Não altera a planilha: abre o arquivo baixado em modo somente leitura e lê os
-valores que o Excel guardou (inclusive os das fórmulas).
+valores que o Excel guardou (inclusive os das fórmulas), com o leitor calamine,
+que aceita a formatação da planilha (o openpyxl não aceita).
 """
 import datetime as dt
 import json
@@ -12,7 +13,7 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-import openpyxl
+from python_calamine import CalamineWorkbook
 
 
 def sem_acento(s):
@@ -85,14 +86,14 @@ def main(origem, destino):
             "O arquivo baixado não é uma planilha do Excel. Provavelmente o link do OneDrive "
             "pede login: confira se ele é do tipo 'Qualquer pessoa com o link pode ver'."
         )
-    wb = openpyxl.load_workbook(origem, read_only=True, data_only=True)
-    aba = next((n for n in wb.sheetnames if sem_acento(n).startswith("base lan")), None)
+    wb = CalamineWorkbook.from_path(origem)
+    aba = next((n for n in wb.sheet_names if sem_acento(n).startswith("base lan")), None)
     if aba is None:
-        sys.exit(f"A aba 'Base Lançamentos' não foi encontrada. Abas: {wb.sheetnames}")
-    ws = wb[aba]
+        sys.exit(f"A aba 'Base Lançamentos' não foi encontrada. Abas: {wb.sheet_names}")
 
     cab_linha, idx = None, {}
-    linhas = list(ws.iter_rows(values_only=True))
+    # skip_empty_area=False: a lista começa na linha 1, então o número da linha é o mesmo do Excel
+    linhas = wb.get_sheet_by_name(aba).to_python(skip_empty_area=False)
     for n, row in enumerate(linhas[:20], start=1):
         nomes = [sem_acento(c) for c in row]
         if "evento" in nomes and any(x.startswith("tipo") for x in nomes):
