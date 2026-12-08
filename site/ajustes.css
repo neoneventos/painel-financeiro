@@ -1,0 +1,7 @@
+/* Ajustes de largura da versão GitHub (carregado por último) */
+.nx-ev th,.nx-ev td{padding-left:5px;padding-right:5px}
+.nx-ev td:first-child{max-width:125px}
+.nx-ev .nx-res i{max-width:36px}
+@media (max-width:1360px){.nx-main{grid-template-columns:1fr 1fr}.nx-main .c-nav{grid-column:1 / -1}.nx-ev td:first-child{max-width:240px}.nx-ev .nx-res i{max-width:none}}
+@media (max-width:720px){.nx-main{grid-template-columns:1fr}}
+@media (max-width:520px){.nx-ev td:first-child{max-width:140px}.nx-ev .nx-res i{max-width:26px}}

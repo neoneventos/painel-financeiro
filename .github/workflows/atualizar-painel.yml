@@ -1,0 +1,69 @@
+name: Atualizar painel
+
+# Lê a planilha do OneDrive (só leitura), recalcula e publica o painel.
+on:
+  schedule:
+    - cron: "7 * * * *"      # a cada hora (horário do GitHub pode atrasar alguns minutos)
+  workflow_dispatch:          # botão "Run workflow" para atualizar na hora
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar leitor de Excel
+        run: pip install openpyxl==3.1.5
+
+      - name: Baixar a planilha (só leitura)
+        env:
+          PLANILHA_URL: ${{ secrets.PLANILHA_URL }}
+        run: |
+          if [ -z "$PLANILHA_URL" ]; then
+            echo "::error::Falta o segredo PLANILHA_URL (link de leitura da planilha no OneDrive)."
+            exit 1
+          fi
+          case "$PLANILHA_URL" in
+            *download=1*) url="$PLANILHA_URL" ;;
+            *\?*) url="$PLANILHA_URL&download=1" ;;
+            *) url="$PLANILHA_URL?download=1" ;;
+          esac
+          curl -fsSL --retry 3 -o planilha.xlsx "$url"
+
+      - name: Montar o site
+        run: |
+          mkdir -p _site
+          cp -r site/. _site/
+          python scripts/gerar_dados.py planilha.xlsx _site/data/lancamentos.json
+          rm -f planilha.xlsx
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
