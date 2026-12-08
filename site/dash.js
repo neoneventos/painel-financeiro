@@ -65,39 +65,79 @@
       salvaURL(); redesenha();
     },
     resetParams() { params = {}; salvaURL(); redesenha(); },
-    refresh() { carrega(); },
+    refresh() { carrega(false); },
     colors: ['#12936F', '#D7385E', '#3B4170', '#E4007C', '#00A6C0', '#E39B17'],
   };
 
-  async function carrega() {
-    fontes.set('lancamentos', {status: 'loading', data: []});
-    redesenha();
+  let ultimoISO = null, carregando = false;
+
+  // primeira = true só na abertura (mostra o carregamento); depois troca os dados sem piscar a tela
+  async function carrega(primeira) {
+    if (carregando) return null;
+    carregando = true;
+    if (primeira) { fontes.set('lancamentos', {status: 'loading', data: []}); redesenha(); }
+    let mudou = null;
     try {
-      const r = await fetch('data/lancamentos.json', {cache: 'no-store'});
+      // ?t= evita receber do cache uma cópia antiga do arquivo
+      const r = await fetch('data/lancamentos.json?t=' + Date.now(), {cache: 'no-store'});
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const answer = await r.json();
       const out = loaders.get('lancamentos').fn({answer, items: []});
+      const iso = out.meta && out.meta.gerado_em;
+      mudou = iso !== ultimoISO;
+      ultimoISO = iso;
       fontes.set('lancamentos', {status: 'ok', data: out.rows, meta: out.meta});
-      mostraAtualizacao(out.meta && out.meta.gerado_em);
+      mostraAtualizacao();
     } catch (e) {
       console.error(e);
-      fontes.set('lancamentos', {status: 'error', data: [], message: String(e.message || e)});
-      mostraAtualizacao(null);
+      if (primeira || !fontes.get('lancamentos') || fontes.get('lancamentos').status !== 'ok') {
+        fontes.set('lancamentos', {status: 'error', data: [], message: String(e.message || e)});
+        ultimoISO = null; mostraAtualizacao();
+      }
     }
+    carregando = false;
     redesenha();
+    return mudou;
   }
 
-  function mostraAtualizacao(iso) {
+  function mostraAtualizacao() {
     document.querySelectorAll('[data-atualizado]').forEach((el) => {
-      if (!iso) { el.textContent = 'Não foi possível carregar os dados da planilha.'; el.classList.add('erro'); return; }
-      const d = new Date(iso);
+      if (!ultimoISO) { el.textContent = 'Não foi possível carregar os dados da planilha.'; el.classList.add('erro'); return; }
+      const d = new Date(ultimoISO);
       const f = (o) => d.toLocaleString('pt-BR', Object.assign({timeZone: 'America/Sao_Paulo'}, o));
-      el.textContent = 'Dados atualizados em ' + f({day: '2-digit', month: '2-digit', year: 'numeric'}) + ' às ' + f({hour: '2-digit', minute: '2-digit'});
+      const min = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+      const ha = min < 1 ? 'agora há pouco' : (min < 60 ? 'há ' + min + ' min' : (min < 120 ? 'há 1 h' : 'há ' + Math.floor(min / 60) + ' h'));
+      el.textContent = 'Dados atualizados em ' + f({day: '2-digit', month: '2-digit', year: 'numeric'}) + ' às ' + f({hour: '2-digit', minute: '2-digit'}) + ' (' + ha + ')';
       el.classList.remove('erro');
     });
   }
 
+  function avisa(txt) {
+    const m = document.getElementById('nx-reload-msg');
+    if (!m) return;
+    m.textContent = txt;
+    clearTimeout(avisa.t);
+    avisa.t = setTimeout(() => { m.textContent = ''; }, 6000);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const b = document.getElementById('nx-reload');
+    if (b) b.addEventListener('click', async () => {
+      b.disabled = true; b.classList.add('girando'); avisa('Verificando…');
+      const mudou = await carrega(false);
+      b.disabled = false; b.classList.remove('girando');
+      if (mudou === null) avisa('Sem conexão. Tente de novo em instantes.');
+      else if (mudou) avisa('Painel atualizado.');
+      else avisa('Já está na versão mais recente.');
+    });
+  });
+
+  // com a página aberta: busca a versão nova a cada 5 min e atualiza o "há X min" a cada minuto
+  setInterval(() => { if (!document.hidden) carrega(false); }, 5 * 60 * 1000);
+  setInterval(mostraAtualizacao, 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) carrega(false); });
+
   let larg = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth !== larg) { larg = window.innerWidth; redesenha(); } });
-  document.addEventListener('DOMContentLoaded', carrega);
+  document.addEventListener('DOMContentLoaded', () => carrega(true));
 })();

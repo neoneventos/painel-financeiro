@@ -6,8 +6,9 @@ A planilha nunca é alterada: o GitHub só **baixa e lê** o arquivo.
 
 ## Como atualiza
 
-- **Sozinho, a cada hora:** o GitHub baixa a planilha, recalcula os números e publica o painel. A data e a hora da última leitura aparecem no topo.
+- **Sozinho, a cada 10 minutos:** o GitHub baixa a planilha, recalcula os números e publica o painel. A data e a hora da última leitura aparecem no topo.
 - **Na hora:** aba **Actions** → **Atualizar painel** → **Run workflow**. Em 1 a 2 minutos o painel mostra a planilha atual.
+- **No próprio painel:** o botão **Recarregar** (ao lado da data) busca a versão mais recente; com a página aberta, isso também acontece sozinho a cada 5 minutos.
 - **Ao mudar o código** (push na `main`), o painel é publicado de novo.
 
 ## Configuração (uma vez só)
