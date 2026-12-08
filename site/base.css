@@ -31,7 +31,7 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);font-family:var(-
 .nx-upd-row .nx-upd{margin:0}
 /* App no celular: respeitar o entalhe/área da câmera */
 #dash-root{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-@media (max-width:520px){#dash-root{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}}
-/* App no iPhone: faixa da hora/bateria em azul-noite da Neon, com o conteúdo começando logo abaixo dela */
+@media (max-width:520px){#dash-root{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}}
+/* App no iPhone: o conteúdo começa logo abaixo da hora/bateria, sobre o fundo claro da página */
 #dash-root{padding-top:max(16px,calc(env(safe-area-inset-top) + 10px))}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#010135;z-index:50;pointer-events:none}
+@media (max-width:520px){#dash-root{padding-top:max(10px,calc(env(safe-area-inset-top) + 8px))}}
