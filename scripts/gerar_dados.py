@@ -137,6 +137,9 @@ def main(origem, destino):
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps(saida, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"{len(rows)} lançamentos lidos da aba '{aba}' -> {destino}")
+    soma = lambda tipo: sum(r["valor_liquido"] for r in rows if r["tipo"].strip() == tipo)
+    rec, des = soma("Receita"), soma("Despesa")
+    print(f"Conferência: receita líquida {rec:,.2f} | despesas {des:,.2f} | resultado {rec - des:,.2f}")
 
 
 if __name__ == "__main__":
