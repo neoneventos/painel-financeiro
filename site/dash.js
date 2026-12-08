@@ -112,26 +112,6 @@
     });
   }
 
-  function avisa(txt) {
-    const m = document.getElementById('nx-reload-msg');
-    if (!m) return;
-    m.textContent = txt;
-    clearTimeout(avisa.t);
-    avisa.t = setTimeout(() => { m.textContent = ''; }, 6000);
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const b = document.getElementById('nx-reload');
-    if (b) b.addEventListener('click', async () => {
-      b.disabled = true; b.classList.add('girando'); avisa('Verificando…');
-      const mudou = await carrega(false);
-      b.disabled = false; b.classList.remove('girando');
-      if (mudou === null) avisa('Sem conexão. Tente de novo em instantes.');
-      else if (mudou) avisa('Painel atualizado.');
-      else avisa('Já está na versão mais recente.');
-    });
-  });
-
   // com a página aberta: busca a versão nova a cada 5 min e atualiza o "há X min" a cada minuto
   setInterval(() => { if (!document.hidden) carrega(false); }, 5 * 60 * 1000);
   setInterval(mostraAtualizacao, 60 * 1000);
